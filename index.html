@@ -1,1 +1,39 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas, Madam Jii</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+  #go{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+      background:rgba(0,0,0,.85);color:#ffe9d6;font:italic 24px Georgia,serif;text-align:center;cursor:pointer;transition:opacity .5s}
+  #go.off{opacity:0;pointer-events:none}
+  #go b{font:700 56px/1 system-ui;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+        background:linear-gradient(135deg,#ffd9a0,#ff8fa3);color:#2a0a18;box-shadow:0 0 40px rgba(255,120,150,.6)}
+</style>
+</head>
+<body>
+<video id="v" playsinline loop preload="auto"></video>
+<div id="go"><b>&#9654;</b><span>Tap to play &#127876;<br>a little something for you</span></div>
+<script>
+  const v = document.getElementById('v'), g = document.getElementById('go');
+  let cur = '';
+  // wide screens (laptop) get the 16:9 video, phones held upright get the vertical one
+  function load() {
+    const want = innerWidth > innerHeight ? 'video-wide.mp4' : 'video.mp4';
+    if (want === cur) return;
+    const t = v.currentTime || 0, wasPlaying = !v.paused;
+    cur = want; v.src = want;
+    v.addEventListener('loadedmetadata', () => {
+      if (t) v.currentTime = Math.min(t, v.duration || t);
+      if (wasPlaying) v.play().catch(() => {});
+    }, { once: true });
+  }
+  load();
+  addEventListener('resize', load);
+  g.addEventListener('click', () => { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); g.classList.add('off'); });
+</script>
+</body>
+</html>
